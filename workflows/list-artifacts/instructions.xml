@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<instructions name="list-artifacts" version="1.0">
+  <objective>Show all stored artifacts for a story with paths for easy reference</objective>
+
+  <step n="1" goal="Get story reference">
+    <ask>Which story's artifacts would you like to list?
+      [L] Latest test run
+      [S] Specific story ID
+      [A] List all stories with artifacts</ask>
+    <check if="L selected">
+      <action>Find most recent story folder in {artifacts_folder}</action>
+    </check>
+    <check if="S selected">
+      <ask>Enter story ID:</ask>
+    </check>
+    <check if="A selected">
+      <action>List all story folders in {artifacts_folder}</action>
+      <display>
+        **Stories with artifacts:**
+        {story_list}
+      </display>
+      <ask>Select a story to view artifacts:</ask>
+    </check>
+  </step>
+
+  <step n="2" goal="Scan artifacts folder">
+    <action>Scan {artifacts_folder}/{story_id}/ for all files</action>
+    <action>Categorize by type: screenshots, videos, reports, traces, test files</action>
+    <action>Get file sizes and timestamps</action>
+  </step>
+
+  <step n="3" goal="Display organized artifact listing">
+    <display>
+      **Artifacts for Story: {story_id}**
+
+      **Location:** {artifacts_folder}/{story_id}/
+
+      ---
+
+      ## Screenshots ({screenshot_count} files)
+
+      | Filename | Size | Created |
+      |----------|------|---------|
+      {for each screenshot}
+      | [{filename}]({full_path}) | {size} | {timestamp} |
+      {end for}
+
+      ---
+
+      ## Videos ({video_count} files)
+
+      | Filename | Size | Duration | Created |
+      |----------|------|----------|---------|
+      {for each video}
+      | [{filename}]({full_path}) | {size} | {duration} | {timestamp} |
+      {end for}
+
+      ---
+
+      ## Reports ({report_count} files)
+
+      | Filename | Size | Created |
+      |----------|------|---------|
+      {for each report}
+      | [{filename}]({full_path}) | {size} | {timestamp} |
+      {end for}
+
+      ---
+
+      ## Test Files ({test_count} files)
+
+      | Filename | Size | Created |
+      |----------|------|---------|
+      {for each test file}
+      | [{filename}]({full_path}) | {size} | {timestamp} |
+      {end for}
+
+      ---
+
+      **Total:** {total_count} files, {total_size}
+
+      ---
+
+      **Quick Copy Paths:**
+
+      Screenshots folder:
+      ```
+      {artifacts_folder}/{story_id}/screenshots/
+      ```
+
+      Videos folder:
+      ```
+      {artifacts_folder}/{story_id}/videos/
+      ```
+    </display>
+  </step>
+
+  <step n="4" goal="Offer filtering and actions">
+    <ask>Would you like to:
+      [F] Filter artifacts by type or name
+      [O] Open artifacts folder in file explorer
+      [D] Done</ask>
+    <check if="F selected">
+      <ask>Enter filter (e.g., "error", "login", "*.png"):</ask>
+      <action>Filter and redisplay matching artifacts</action>
+    </check>
+  </step>
+</instructions>

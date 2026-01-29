@@ -1,0 +1,16 @@
+name: rerun-failed
+description: "Re-execute only previously failed tests"
+
+config_source: "{project-root}/pw-test/config.yaml"
+
+installed_path: "{project-root}/pw-test/workflows/rerun-failed"
+
+instructions: "{installed_path}/instructions.xml"
+
+template: false
+
+variables:
+  target_url_local: "{config_source}:target_url_local"
+  target_url_dev: "{config_source}:target_url_dev"
+  artifacts_folder: "{config_source}:artifacts_folder"
+  stories_folder: "{config_source}:stories_folder"

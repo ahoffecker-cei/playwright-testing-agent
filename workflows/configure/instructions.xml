@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<instructions name="configure" version="1.0">
+  <objective>Configure PW-Test module settings including Figma MCP connection, target URLs, and artifact storage paths</objective>
+
+  <step n="1" goal="Load and display current configuration">
+    <action>Read the current config.yaml from {config_source}</action>
+    <action>Display current configuration values to user:</action>
+    <display>
+      **Current PW-Test Configuration:**
+
+      | Setting | Current Value |
+      |---------|---------------|
+      | Local App URL | {target_url_local} |
+      | Dev Instance URL | {target_url_dev} |
+      | Figma API Key | {figma_api_key} (masked if set) |
+      | Artifacts Folder | {artifacts_folder} |
+      | Stories Folder | {stories_folder} |
+    </display>
+    <ask>Would you like to update any settings? [Y]es to update, [S]kip to keep current settings</ask>
+  </step>
+
+  <step n="2" goal="Collect configuration values" if="user wants to update">
+    <substep n="2a" title="Target URLs">
+      <ask>What is your local application URL? (default: http://localhost:3000)</ask>
+      <action>Store response as new_target_url_local</action>
+      <ask>What is your dev/staging instance URL? (leave blank if not applicable)</ask>
+      <action>Store response as new_target_url_dev</action>
+    </substep>
+
+    <substep n="2b" title="Figma API Key">
+      <ask>What is your Figma API key? (required for mockup analysis)</ask>
+      <action>Store response as new_figma_api_key</action>
+      <check if="new_figma_api_key is empty">
+        <action>Warn user: "Figma API key is required for generate-tests workflow"</action>
+      </check>
+    </substep>
+
+    <substep n="2c" title="Storage Paths">
+      <ask>Where should test artifacts be stored? (default: {output_folder}/pw-test-artifacts)</ask>
+      <action>Store response as new_artifacts_folder, use default if empty</action>
+      <ask>Where are your story/requirements files located? (default: {output_folder}/stories)</ask>
+      <action>Store response as new_stories_folder, use default if empty</action>
+    </substep>
+  </step>
+
+  <step n="3" goal="Validate Figma MCP connection">
+    <action>Attempt to connect to Figma MCP using the provided API key</action>
+    <check if="Figma MCP available">
+      <action>Test connection with a simple API call</action>
+      <check if="connection successful">
+        <action>Display: "✓ Figma MCP connection validated"</action>
+      </check>
+      <check if="connection failed">
+        <action>Display: "✗ Figma MCP connection failed - check your API key"</action>
+        <ask>Would you like to re-enter the API key? [Y]es / [N]o, proceed anyway</ask>
+      </check>
+    </check>
+    <check if="Figma MCP not available">
+      <action>Display: "⚠ Figma MCP not detected - generate-tests will not work without it"</action>
+      <action>Continue with configuration - user can set up MCP later</action>
+    </check>
+  </step>
+
+  <step n="4" goal="Validate Playwright MCP availability">
+    <action>Check if Playwright MCP is available</action>
+    <check if="Playwright MCP available">
+      <action>Display: "✓ Playwright MCP detected"</action>
+    </check>
+    <check if="Playwright MCP not available">
+      <action>Display: "⚠ Playwright MCP not detected - run-tests will not work without it"</action>
+    </check>
+  </step>
+
+  <step n="5" goal="Save configuration">
+    <action>Update config.yaml with new values:</action>
+    <config-update>
+      target_url_local: {new_target_url_local}
+      target_url_dev: {new_target_url_dev}
+      figma_api_key: {new_figma_api_key}
+      artifacts_folder: {new_artifacts_folder}
+      stories_folder: {new_stories_folder}
+    </config-update>
+    <action>Create artifacts directory if it doesn't exist</action>
+    <action>Display configuration summary</action>
+  </step>
+
+  <step n="6" goal="Complete and suggest next steps">
+    <display>
+      **✓ Configuration saved!**
+
+      **Summary:**
+      - Local URL: {new_target_url_local}
+      - Dev URL: {new_target_url_dev}
+      - Figma MCP: {figma_status}
+      - Playwright MCP: {playwright_status}
+      - Artifacts: {new_artifacts_folder}
+
+      **Next steps:**
+      - [GT] Generate Tests — create Playwright tests from a completed story
+      - [GB] Generate Boundary Tests — auto-generate edge case tests
+    </display>
+  </step>
+</instructions>

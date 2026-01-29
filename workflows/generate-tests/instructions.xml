@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<instructions name="generate-tests" version="1.0">
+  <objective>Generate comprehensive Playwright E2E tests from Figma mockups, acceptance criteria, and live page DOM inspection</objective>
+
+  <critical-rules>
+    <rule>ALWAYS invoke Figma MCP first and validate connection before proceeding</rule>
+    <rule>ALWAYS navigate to target URL and inspect live DOM - NEVER guess element selectors</rule>
+    <rule>ALWAYS ask user for specific test scenarios before generating</rule>
+    <rule>Generate tests using REAL selectors (data-testid, IDs, roles) found in DOM</rule>
+    <rule>Include boundary test scenarios by default</rule>
+  </critical-rules>
+
+  <step n="1" goal="Get story reference and load story">
+    <ask>Which story would you like to generate tests for? (Provide path or story ID)</ask>
+    <action>Store response as story_reference</action>
+    <action>Search for story file in {stories_folder}</action>
+    <check if="story file found">
+      <action>Load and read the complete story file</action>
+      <action>Extract acceptance criteria from story</action>
+      <action>Extract Figma mockup links if present</action>
+      <action>Display story summary to user</action>
+    </check>
+    <check if="story file not found">
+      <ask>Story file not found. Please provide the full path to the story file:</ask>
+      <action>Load story from provided path</action>
+    </check>
+  </step>
+
+  <step n="2" goal="Analyze Figma mockups via MCP">
+    <action>Validate Figma MCP is available</action>
+    <check if="Figma MCP not available">
+      <action>Display: "⚠ Figma MCP not available - cannot analyze mockups"</action>
+      <ask>Continue without Figma analysis? [Y]es / [N]o</ask>
+    </check>
+    <check if="Figma MCP available">
+      <action>Extract Figma file/frame URLs from story</action>
+      <check if="no Figma links in story">
+        <ask>No Figma links found in story. Please provide the Figma URL:</ask>
+      </check>
+      <action>Connect to Figma MCP with API key from config</action>
+      <action>Fetch mockup data for the story's screens</action>
+      <action>Extract expected UI elements, layouts, text content, and states</action>
+      <display>
+        **Figma Analysis Complete:**
+
+        **Screens Found:** {screen_count}
+        **UI Elements Identified:** {element_count}
+        **Expected States:** {state_list}
+      </display>
+    </check>
+  </step>
+
+  <step n="3" goal="Inspect live page DOM for element selectors">
+    <action>Determine target URL to inspect (use {target_url_local} by default)</action>
+    <ask>Which URL should I inspect? [L]ocal ({target_url_local}) / [D]ev ({target_url_dev}) / [C]ustom URL</ask>
+    <action>Store selected URL as inspection_url</action>
+
+    <action>Navigate to {inspection_url} using Playwright MCP</action>
+    <action>Wait for page to fully load</action>
+    <action>Inspect DOM to identify all interactive elements</action>
+    <action>For each element, extract best selector in priority order:</action>
+    <selector-priority>
+      1. data-testid attribute (preferred)
+      2. id attribute
+      3. role + accessible name
+      4. aria-label
+      5. CSS class + text content (last resort)
+    </selector-priority>
+
+    <action>Map Figma UI elements to actual DOM selectors</action>
+    <display>
+      **DOM Inspection Complete:**
+
+      **Page:** {page_title}
+      **Elements Found:** {element_count}
+
+      | Element | Selector | Type |
+      |---------|----------|------|
+      {element_mapping_table}
+    </display>
+  </step>
+
+  <step n="4" goal="Human checkpoint - gather specific test scenarios">
+    <display>
+      **I've analyzed:**
+      - {ac_count} acceptance criteria from the story
+      - {figma_element_count} UI elements from Figma
+      - {dom_element_count} DOM elements with selectors
+
+      **I'm planning to generate tests for:**
+      - User flows from acceptance criteria
+      - Visual elements from Figma
+      - Form validation and interactions
+      - Boundary cases for input fields
+    </display>
+    <ask critical="true">Any specific test scenarios you'd like me to include? (Enter scenarios or press Enter to continue)</ask>
+    <action>Store user scenarios as custom_scenarios</action>
+  </step>
+
+  <step n="5" goal="Generate comprehensive Playwright tests">
+    <action>Create tests output directory: {tests_output_folder}/{story_id}/</action>
+
+    <substep n="5a" title="Generate acceptance criteria tests">
+      <action>For each acceptance criterion, generate a test case</action>
+      <action>Use real DOM selectors identified in step 3</action>
+      <action>Include assertions for expected behavior</action>
+    </substep>
+
+    <substep n="5b" title="Generate Figma-derived tests">
+      <action>For each Figma screen/state, generate visual verification tests</action>
+      <action>Test element presence, visibility, text content</action>
+    </substep>
+
+    <substep n="5c" title="Generate user-requested tests">
+      <action>For each custom scenario from step 4, generate test case</action>
+    </substep>
+
+    <substep n="5d" title="Generate boundary tests">
+      <action>Identify all input fields from DOM inspection</action>
+      <action>For each input, generate boundary test cases:</action>
+      <boundary-cases>
+        - Empty value
+        - Minimum length (if applicable)
+        - Maximum length (if applicable)
+        - Special characters
+        - Unicode characters
+        - Whitespace-only
+        - Very long input (overflow)
+      </boundary-cases>
+    </substep>
+
+    <action>Write all tests to {story_id}.spec.ts file</action>
+    <action>Generate test data file with boundary values</action>
+  </step>
+
+  <step n="6" goal="Display generated tests and next steps">
+    <display>
+      **✓ Tests Generated Successfully!**
+
+      **Test File:** {tests_output_folder}/{story_id}.spec.ts
+
+      **Test Summary:**
+      - Acceptance Criteria Tests: {ac_test_count}
+      - Figma-Derived Tests: {figma_test_count}
+      - User-Requested Tests: {custom_test_count}
+      - Boundary Tests: {boundary_test_count}
+      - **Total Test Scenarios:** {total_test_count}
+
+      **Test File Preview:**
+      ```typescript
+      {test_file_preview}
+      ```
+
+      **Next steps:**
+      - [RT] Run Tests — execute against your dev instance
+      - [VR] View Results — see test scenarios before running
+
+      What would you like to do?
+    </display>
+  </step>
+</instructions>

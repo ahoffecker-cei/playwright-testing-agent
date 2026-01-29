@@ -1,0 +1,14 @@
+name: list-artifacts
+description: "Show all stored artifacts for a story with paths"
+
+config_source: "{project-root}/pw-test/config.yaml"
+
+installed_path: "{project-root}/pw-test/workflows/list-artifacts"
+
+instructions: "{installed_path}/instructions.xml"
+
+template: false
+
+variables:
+  artifacts_folder: "{config_source}:artifacts_folder"
+  stories_folder: "{config_source}:stories_folder"

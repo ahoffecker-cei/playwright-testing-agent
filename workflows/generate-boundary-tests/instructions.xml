@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<instructions name="generate-boundary-tests" version="1.0">
+  <objective>Auto-generate edge case and boundary tests for all input fields on a page</objective>
+
+  <critical-rules>
+    <rule>ALWAYS inspect live DOM to find input fields</rule>
+    <rule>Generate comprehensive boundary cases for each input type</rule>
+    <rule>Include both valid boundary values and invalid edge cases</rule>
+  </critical-rules>
+
+  <step n="1" goal="Get target page">
+    <ask>Which page should I generate boundary tests for?
+      [U] Provide URL directly
+      [S] From a story (will extract relevant pages)</ask>
+    <check if="U selected">
+      <ask>Enter the page URL:</ask>
+    </check>
+    <check if="S selected">
+      <ask>Enter story ID:</ask>
+      <action>Load story and extract page URLs</action>
+    </check>
+    <action>Store target URL as boundary_test_url</action>
+  </step>
+
+  <step n="2" goal="Inspect page for input fields">
+    <action>Navigate to {boundary_test_url} using Playwright MCP</action>
+    <action>Wait for page to fully load</action>
+    <action>Find all input elements:</action>
+    <input-discovery>
+      - input[type="text"]
+      - input[type="email"]
+      - input[type="password"]
+      - input[type="number"]
+      - input[type="tel"]
+      - input[type="url"]
+      - input[type="search"]
+      - input[type="date"]
+      - textarea
+      - select
+      - contenteditable elements
+    </input-discovery>
+
+    <action>For each input, extract:</action>
+    <input-metadata>
+      - Selector (data-testid, id, name)
+      - Type attribute
+      - Min/max attributes (if present)
+      - Minlength/maxlength attributes
+      - Pattern attribute (if present)
+      - Required attribute
+      - Placeholder text
+      - Associated label
+    </input-metadata>
+
+    <display>
+      **Found {input_count} input fields:**
+
+      | Field | Type | Constraints | Selector |
+      |-------|------|-------------|----------|
+      {input_table}
+    </display>
+  </step>
+
+  <step n="3" goal="Generate boundary test cases">
+    <action>For each input field, generate test cases based on type:</action>
+
+    <boundary-cases type="text">
+      - Empty string
+      - Single character
+      - Whitespace only (spaces, tabs)
+      - At minlength (if specified)
+      - At maxlength (if specified)
+      - Over maxlength
+      - Special characters (!@#$%^&amp;*())
+      - Unicode characters
+      - HTML injection attempt
+      - Very long string (1000+ chars)
+      - Leading/trailing whitespace
+    </boundary-cases>
+
+    <boundary-cases type="email">
+      - Valid email formats
+      - Missing @ symbol
+      - Missing domain
+      - Multiple @ symbols
+      - Special characters in local part
+      - Very long email
+      - Subdomain emails
+      - Plus addressing (user+tag@domain.com)
+    </boundary-cases>
+
+    <boundary-cases type="password">
+      - Empty password
+      - Single character
+      - Common weak passwords
+      - At minimum length
+      - At maximum length
+      - Over maximum length
+      - Special characters only
+      - Unicode characters
+      - Spaces in password
+    </boundary-cases>
+
+    <boundary-cases type="number">
+      - Zero
+      - Negative numbers
+      - At min value
+      - At max value
+      - Below min value
+      - Above max value
+      - Decimal values
+      - Very large numbers
+      - Scientific notation
+      - Non-numeric input
+    </boundary-cases>
+
+    <boundary-cases type="date">
+      - Valid dates
+      - Invalid dates (Feb 30)
+      - Leap year dates
+      - Far future dates
+      - Far past dates
+      - Edge of min/max date
+    </boundary-cases>
+  </step>
+
+  <step n="4" goal="Generate test data file">
+    <action>Create test data JSON file with all boundary values</action>
+    <action>Write to {tests_output_folder}/{page_name}-boundary-data.json</action>
+  </step>
+
+  <step n="5" goal="Generate Playwright test file">
+    <action>Generate Playwright test file with boundary test cases</action>
+    <action>Use real selectors found in step 2</action>
+    <action>Write to {tests_output_folder}/{page_name}-boundary.spec.ts</action>
+
+    <display>
+      **Boundary Tests Generated!**
+
+      **Test File:** {tests_output_folder}/{page_name}-boundary.spec.ts
+      **Test Data:** {tests_output_folder}/{page_name}-boundary-data.json
+
+      **Summary:**
+      - Input fields tested: {input_count}
+      - Total test cases: {test_case_count}
+
+      **Next steps:**
+      - [RT] Run Tests - execute boundary tests
+      - [GT] Generate Tests - generate full test suite for a story
+    </display>
+  </step>
+</instructions>

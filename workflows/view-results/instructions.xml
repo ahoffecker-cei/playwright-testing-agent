@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<instructions name="view-results" version="1.0">
+  <objective>Display detailed test execution report with artifact links</objective>
+
+  <step n="1" goal="Select test report to view">
+    <ask>Which test results would you like to view?
+      [L] Latest test run
+      [S] Specific story ID
+      [A] List all available reports</ask>
+    <check if="L selected">
+      <action>Find most recent test-report.md in {artifacts_folder}</action>
+    </check>
+    <check if="S selected">
+      <ask>Enter story ID:</ask>
+      <action>Load {artifacts_folder}/{story_id}/test-report.md</action>
+    </check>
+    <check if="A selected">
+      <action>List all test reports in {artifacts_folder}</action>
+      <ask>Select a report to view:</ask>
+    </check>
+  </step>
+
+  <step n="2" goal="Load and parse report">
+    <action>Read the test report file</action>
+    <action>Parse test results, statistics, and artifact references</action>
+  </step>
+
+  <step n="3" goal="Display formatted report">
+    <display>
+      **Test Report: {story_id}**
+
+      **Execution Date:** {date}
+      **Target URL:** {target_url}
+      **Duration:** {duration}
+
+      ---
+
+      ## Summary
+
+      | Status | Count | Percentage |
+      |--------|-------|------------|
+      | Passed | {passed} | {passed_pct}% |
+      | Failed | {failed} | {failed_pct}% |
+      | Skipped | {skipped} | {skipped_pct}% |
+      | **Total** | {total} | 100% |
+
+      ---
+
+      ## Failed Tests
+
+      {for each failed test}
+      ### {test_name}
+
+      **Failure:** {failure_message}
+
+      **Evidence:**
+      - Screenshot: {screenshot_link}
+      - Video: {video_link}
+
+      {end for}
+
+      ---
+
+      ## Passed Tests
+
+      {passed_test_list}
+
+      ---
+
+      ## Artifacts
+
+      **Screenshots:** {screenshot_count} files
+      **Videos:** {video_count} files
+      **Traces:** {trace_count} files
+
+      Use [LA] List Artifacts to see full artifact inventory.
+    </display>
+  </step>
+
+  <step n="4" goal="Offer next actions">
+    <display>
+      **Actions:**
+      - [CB] Create Bug Stories - generate bug stories from failures
+      - [RF] Rerun Failed - re-execute failed tests
+      - [LA] List Artifacts - see all artifact files
+      - [RT] Run Tests - run a new test execution
+    </display>
+  </step>
+</instructions>

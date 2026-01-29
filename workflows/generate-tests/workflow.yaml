@@ -1,0 +1,19 @@
+name: generate-tests
+description: "Generate Playwright E2E tests from Figma mockups, acceptance criteria, and DOM inspection"
+
+config_source: "{project-root}/pw-test/config.yaml"
+
+installed_path: "{project-root}/pw-test/workflows/generate-tests"
+
+instructions: "{installed_path}/instructions.xml"
+
+template: false
+
+variables:
+  target_url_local: "{config_source}:target_url_local"
+  target_url_dev: "{config_source}:target_url_dev"
+  figma_api_key: "{config_source}:figma_api_key"
+  artifacts_folder: "{config_source}:artifacts_folder"
+  stories_folder: "{config_source}:stories_folder"
+  output_folder: "{config_source}:output_folder"
+  tests_output_folder: "{artifacts_folder}/tests"

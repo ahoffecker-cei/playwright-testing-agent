@@ -1,0 +1,18 @@
+name: configure
+description: "Set up PW-Test configuration (URLs, API keys, artifact paths)"
+
+config_source: "{project-root}/pw-test/config.yaml"
+
+installed_path: "{project-root}/pw-test/workflows/configure"
+
+instructions: "{installed_path}/instructions.xml"
+
+template: false
+
+variables:
+  target_url_local: "{config_source}:target_url_local"
+  target_url_dev: "{config_source}:target_url_dev"
+  figma_api_key: "{config_source}:figma_api_key"
+  artifacts_folder: "{config_source}:artifacts_folder"
+  stories_folder: "{config_source}:stories_folder"
+  output_folder: "{config_source}:output_folder"

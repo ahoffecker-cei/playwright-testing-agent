@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<instructions name="run-tests" version="1.0">
+  <objective>Execute Playwright tests against the target application and capture artifacts with descriptive names</objective>
+
+  <critical-rules>
+    <rule>ALWAYS capture screenshots on test failure with descriptive names</rule>
+    <rule>ALWAYS capture video of test execution</rule>
+    <rule>Name artifacts descriptively (e.g., "login-form-validation-error.png" not "test-1.png")</rule>
+    <rule>Report clear pass/fail with evidence</rule>
+  </critical-rules>
+
+  <step n="1" goal="Select tests to run">
+    <ask>Which tests would you like to run?
+      [A] All tests for a story
+      [S] Specific test file
+      [F] Previously failed tests only (use [RF] Rerun Failed instead)</ask>
+    <check if="A selected">
+      <ask>Enter story ID or path:</ask>
+      <action>Find all test files for the story in {tests_output_folder}</action>
+    </check>
+    <check if="S selected">
+      <ask>Enter test file path:</ask>
+      <action>Validate test file exists</action>
+    </check>
+  </step>
+
+  <step n="2" goal="Configure test execution">
+    <ask>Which environment should tests run against?
+      [L] Local ({target_url_local})
+      [D] Dev ({target_url_dev})
+      [C] Custom URL</ask>
+    <action>Store selected URL as test_base_url</action>
+
+    <display>
+      **Test Execution Configuration:**
+      - Tests: {test_file_count} files, {test_count} test cases
+      - Target: {test_base_url}
+      - Artifacts: {artifacts_folder}/{story_id}/
+    </display>
+    <ask>Proceed with test execution? [Y]es / [N]o</ask>
+  </step>
+
+  <step n="3" goal="Execute tests via Playwright MCP">
+    <action>Validate Playwright MCP is available</action>
+    <check if="Playwright MCP not available">
+      <action>Display: "Playwright MCP not available - cannot run tests"</action>
+      <action>Abort workflow</action>
+    </check>
+
+    <action>Create artifacts directory: {artifacts_folder}/{story_id}/screenshots/</action>
+    <action>Create artifacts directory: {artifacts_folder}/{story_id}/videos/</action>
+
+    <action>Configure Playwright with:</action>
+    <playwright-config>
+      - baseURL: {test_base_url}
+      - screenshot: "only-on-failure"
+      - video: "on"
+      - trace: "retain-on-failure"
+    </playwright-config>
+
+    <action>Execute all test files via Playwright MCP</action>
+    <action>For each test:</action>
+    <test-execution>
+      - Run test case
+      - On failure: capture screenshot with descriptive name based on test name and failure reason
+      - Capture video of entire test flow
+      - Record assertion results
+    </test-execution>
+  </step>
+
+  <step n="4" goal="Process and rename artifacts">
+    <action>For each captured artifact:</action>
+    <artifact-naming>
+      - Parse test name and failure context
+      - Generate descriptive filename:
+        - Screenshots: "{test-context}-{failure-type}.png" (e.g., "login-form-invalid-email.png")
+        - Videos: "{test-flow}.webm" (e.g., "complete-login-flow.webm")
+      - Move to organized folder structure
+    </artifact-naming>
+  </step>
+
+  <step n="5" goal="Generate test report">
+    <action>Compile test results into report</action>
+    <action>Write report to {artifacts_folder}/{story_id}/test-report.md</action>
+  </step>
+
+  <step n="6" goal="Display results and next steps">
+    <check if="all tests passed">
+      <display>
+        **All Tests Passed!**
+
+        **Results:** {passed_count}/{total_count} tests passed
+        **Duration:** {total_duration}
+        **Report:** {artifacts_folder}/{story_id}/test-report.md
+
+        Story is ready for review!
+      </display>
+    </check>
+
+    <check if="some tests failed">
+      <display>
+        **Test Failures Detected**
+
+        **Results:** {passed_count} passed, {failed_count} failed
+
+        **Failed Tests:**
+        {failed_test_list}
+
+        **Next steps:**
+        - [CB] Create Bug Stories - generate dev-compatible bug stories from failures
+        - [VR] View Results - see detailed test report
+        - [LA] List Artifacts - see all captured screenshots and videos
+      </display>
+    </check>
+  </step>
+</instructions>

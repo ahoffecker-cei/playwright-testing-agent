@@ -1,0 +1,16 @@
+name: create-bug-stories
+description: "Generate dev-compatible bug stories from test failures"
+
+config_source: "{project-root}/pw-test/config.yaml"
+
+installed_path: "{project-root}/pw-test/workflows/create-bug-stories"
+
+instructions: "{installed_path}/instructions.xml"
+template_path: "{installed_path}/bug-story.template.md"
+
+template: false
+
+variables:
+  artifacts_folder: "{config_source}:artifacts_folder"
+  stories_folder: "{config_source}:stories_folder"
+  output_folder: "{config_source}:output_folder"

@@ -1,0 +1,41 @@
+# PW-Test Standalone Configuration
+# Edit this file to configure your test environment
+# Version: 1.0.0
+
+# =============================================================================
+# TARGET URLS
+# =============================================================================
+# Your local development URL
+target_url_local: "http://localhost:3000"
+
+# Your dev/staging instance URL (optional)
+target_url_dev: ""
+
+# =============================================================================
+# FIGMA INTEGRATION
+# =============================================================================
+# Your Figma API key (get from https://www.figma.com/settings > Personal access tokens)
+figma_api_key: "YOUR_FIGMA_API_KEY_HERE"
+
+# =============================================================================
+# OUTPUT LOCATIONS
+# =============================================================================
+# Where test artifacts (screenshots, videos, reports) are stored
+# Use {project-root} as placeholder for your project directory
+artifacts_folder: "{project-root}/pw-test-artifacts"
+
+# Where your story/requirements files are located
+# Can be a CSV file path or a folder path
+stories_folder: "{project-root}/stories"
+
+# General output folder
+output_folder: "{project-root}/pw-test-output"
+
+# =============================================================================
+# OPTIONAL SETTINGS
+# =============================================================================
+# Preferred communication language
+communication_language: "english"
+
+# Document output language
+document_output_language: "english"

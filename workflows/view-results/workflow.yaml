@@ -1,0 +1,14 @@
+name: view-results
+description: "Display detailed test execution report with artifact links"
+
+config_source: "{project-root}/pw-test/config.yaml"
+
+installed_path: "{project-root}/pw-test/workflows/view-results"
+
+instructions: "{installed_path}/instructions.xml"
+
+template: false
+
+variables:
+  artifacts_folder: "{config_source}:artifacts_folder"
+  stories_folder: "{config_source}:stories_folder"

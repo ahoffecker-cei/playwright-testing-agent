@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<instructions name="rerun-failed" version="1.0">
+  <objective>Re-execute only previously failed tests to verify fixes</objective>
+
+  <critical-rules>
+    <rule>Only run tests that previously failed</rule>
+    <rule>Compare results with previous run</rule>
+    <rule>Update test report with new results</rule>
+  </critical-rules>
+
+  <step n="1" goal="Load previous test results">
+    <ask>Which test run should I rerun failed tests from?
+      [L] Latest test run
+      [S] Specific story ID</ask>
+    <check if="L selected">
+      <action>Find most recent test-report.md in {artifacts_folder}</action>
+    </check>
+    <check if="S selected">
+      <ask>Enter story ID:</ask>
+    </check>
+    <action>Load {artifacts_folder}/{story_id}/test-report.md</action>
+    <action>Parse failed tests from report</action>
+
+    <check if="no failures in previous run">
+      <display>No failed tests found in the previous run. Nothing to rerun.</display>
+      <action>Exit workflow</action>
+    </check>
+
+    <display>
+      **Found {failure_count} previously failed tests:**
+      {failed_test_list}
+    </display>
+  </step>
+
+  <step n="2" goal="Configure rerun">
+    <ask>Which environment should tests run against?
+      [L] Local ({target_url_local})
+      [D] Dev ({target_url_dev})
+      [C] Custom URL</ask>
+    <action>Store selected URL as test_base_url</action>
+
+    <display>
+      **Rerun Configuration:**
+      - Tests to rerun: {failure_count}
+      - Target: {test_base_url}
+    </display>
+    <ask>Proceed with rerun? [Y]es / [N]o</ask>
+  </step>
+
+  <step n="3" goal="Execute failed tests">
+    <action>Validate Playwright MCP is available</action>
+    <action>For each previously failed test:</action>
+    <test-execution>
+      - Run test case
+      - Capture new artifacts (screenshots, videos)
+      - Compare with previous failure
+      - Record new result
+    </test-execution>
+  </step>
+
+  <step n="4" goal="Generate comparison report">
+    <action>Create comparison showing previous vs new results</action>
+
+    <display>
+      **Rerun Results:**
+
+      | Test | Previous | Now | Status |
+      |------|----------|-----|--------|
+      {for each test}
+      | {test_name} | FAILED | {new_result} | {fixed_or_still_failing} |
+      {end for}
+
+      **Summary:**
+      - Previously failed: {original_failure_count}
+      - Now passing: {now_passing_count}
+      - Still failing: {still_failing_count}
+    </display>
+  </step>
+
+  <step n="5" goal="Update test report and suggest next steps">
+    <action>Update test-report.md with new results</action>
+    <action>Archive old artifacts, keep new ones</action>
+
+    <check if="all now passing">
+      <display>
+        **All previously failed tests now pass!**
+
+        The fixes have been verified. Story is ready for review.
+      </display>
+    </check>
+
+    <check if="some still failing">
+      <display>
+        **{still_failing_count} tests still failing:**
+        {still_failing_list}
+
+        **Next steps:**
+        - [CB] Create Bug Stories - update bug stories with new findings
+        - [VR] View Results - see detailed comparison
+        - Review the failing tests and apply additional fixes
+      </display>
+    </check>
+  </step>
+</instructions>
